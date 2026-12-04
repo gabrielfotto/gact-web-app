@@ -1,0 +1,92 @@
+# Stack Docker Swarm / Portainer — GACT frontend (Next.js)
+#
+# Nome da stack no Portainer: app_gact_web
+#
+# Imagem (Docker Hub / registry):
+#   ottodev/gact-web-app
+#
+# Uso:
+#   - Browser: https://gact.ottodev.me → Traefik (`gateway`) → app-gact-web:3000
+#   - API: NEXT_PUBLIC_API_URL → https://gact-api.ottodev.me
+#   - Só na overlay `gateway` (Traefik). Não liga a `data`.
+#
+# Pré-requisitos:
+#   - Rede overlay: gateway
+#   - DNS: gact.ottodev.me → Traefik
+#   - CORS da API já libera https://gact.ottodev.me
+#   - NEXT_PUBLIC_* precisam estar na imagem no build (ou rebuild com os valores
+#     abaixo). Em runtime só afetam o server do Next, não o bundle do browser.
+#
+# Observe (browser):
+#   - NEXT_PUBLIC_OBSERVE_KEY é a public key (pk_…); segura no bundle.
+#   - Upload de source maps (ut_…) fica no CI, não nesta stack.
+#
+version: '3.8'
+
+services:
+  app-gact-web:
+    image: ottodev/gact-web-app:latest
+    environment:
+      NODE_ENV: production
+      TZ: America/Sao_Paulo
+      HOSTNAME: 0.0.0.0
+      PORT: '3000'
+      NEXT_PUBLIC_API_URL: https://gact-api.ottodev.me
+      NEXT_PUBLIC_OBSERVE_KEY: pk_wLKFZLrq8nVTYkEH7VTT2bpkOvdRu1Vy
+    networks:
+      - gateway
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "require('http').get('http://127.0.0.1:3000/',(r)=>{r.resume();process.exit(r.statusCode>=200&&r.statusCode<500?0:1)}).on('error',()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: '50m'
+        max-file: '5'
+    deploy:
+      replicas: 1
+      labels:
+        - traefik.enable=true
+        - traefik.docker.network=gateway
+        - traefik.swarm.network=gateway
+        - 'traefik.http.routers.app-gact-web.rule=Host(`gact.ottodev.me`)'
+        - traefik.http.routers.app-gact-web.entrypoints=websecure
+        - traefik.http.routers.app-gact-web.tls=true
+        - traefik.http.routers.app-gact-web.tls.certresolver=letsencrypt
+        - traefik.http.routers.app-gact-web.service=app-gact-web
+        - traefik.http.services.app-gact-web.loadbalancer.server.port=3000
+        - traefik.http.services.app-gact-web.loadbalancer.passHostHeader=true
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        delay: 10s
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+      resources:
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+        limits:
+          cpus: '1'
+          memory: 512M
+
+networks:
+  gateway:
+    external: true
+    name: gateway
