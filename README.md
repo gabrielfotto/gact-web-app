@@ -1,4 +1,4 @@
-# GACT — Conta digital (Frontend)
+# GACT — Conta digital (Web App)
 
 Interface Next.js da conta digital: abertura de conta, acesso, depósitos, transferências, estornos, extrato e recuperação de senha. Consome a API Nest em `gact-backend`.
 
