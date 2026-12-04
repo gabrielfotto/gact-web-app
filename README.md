@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GACT — Conta digital (Frontend)
 
-## Getting Started
+Interface Next.js da conta digital: abertura de conta, acesso, depósitos, transferências, estornos, extrato e recuperação de senha. Consome a API Nest em `gact-backend`.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router) + TypeScript + Tailwind CSS v4
+- shadcn/ui
+- Auth via Bearer (`access` / `refresh` em cookies do browser; refresh automático no client)
+
+## Pré-requisitos
+
+- Node.js 20+
+- API Nest em `http://localhost:3000` (Postgres + migrations)
+
+## Setup
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+App em `http://localhost:4000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variável | Padrão | Uso |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:3000` | Base URL da API Nest |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Comando | Uso |
+| --- | --- |
+| `npm run dev` | Dev server na porta **4000** |
+| `npm run build` | Build de produção |
+| `npm start` | Serve o build na porta **4000** |
+| `npm run lint` | ESLint |
 
-To learn more about Next.js, take a look at the following resources:
+## Fluxo
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Abrir conta** (`/signup`) → `POST /users` → login
+2. **Acessar** (`/login`) → `POST /users/sign-in` → home
+3. **Conta** → `GET /wallets/me` + `GET /transactions` (saldo, chave de recebimento, extrato)
+4. **Depositar / Transferir / Estornar** → `POST /transactions`
+5. **Recuperar acesso** → `/password-recovery` + `/password-reset`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Rotas públicas: `/login`, `/signup`, `/password-recovery`, `/password-reset`.
 
-## Deploy on Vercel
+## Estrutura
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+src/
+  app/(auth)/     # acesso, abertura de conta, recuperação
+  app/(app)/      # extrato e operações
+  components/     # UI shadcn + formulários
+  lib/api/        # client HTTP
+  lib/auth/       # cookies de token
+  lib/copy.ts     # marca e nomenclatura
+  middleware.ts
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notas
+
+- Valores monetários como **string decimal** (`src/lib/money.ts`).
+- Extrato usa eventos do ledger; mutações usam ações (`deposit`, `transfer`, …).
+- Cookie httpOnly no Nest e Server Actions ficaram fora desta versão.

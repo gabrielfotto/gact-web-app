@@ -1,0 +1,216 @@
+"use client"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import type { Transaction } from "@/lib/api/types"
+import { formatBrl, signedDelta } from "@/lib/money"
+import {
+  canRequestReverse,
+  isAlreadyReversed,
+  OPERATION_LABELS,
+  STATUS_LABELS,
+} from "@/lib/transactions/labels"
+
+type TransactionsTableProps = {
+  items: Transaction[]
+  loading?: boolean
+  filtered?: boolean
+  onReverse?: (transaction: Transaction) => void
+  onDeposit?: () => void
+  onClearFilter?: () => void
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(value))
+}
+
+function TransactionActions({
+  transaction,
+  items,
+  onReverse,
+}: {
+  transaction: Transaction
+  items: Transaction[]
+  onReverse?: (transaction: Transaction) => void
+}) {
+  const reversible =
+    canRequestReverse(transaction) && !isAlreadyReversed(transaction, items)
+
+  if (!reversible) {
+    return <span className="text-muted-foreground">—</span>
+  }
+
+  return (
+    <Button variant="ghost" size="sm" onClick={() => onReverse?.(transaction)}>
+      Estornar
+    </Button>
+  )
+}
+
+function AmountCell({ transaction }: { transaction: Transaction }) {
+  const delta = signedDelta(
+    transaction.walletBalanceBefore,
+    transaction.walletBalanceAfter,
+  )
+
+  return (
+    <span
+      className={
+        delta.tone === "credit"
+          ? "font-medium text-emerald-700 dark:text-emerald-400"
+          : delta.tone === "debit"
+            ? "font-medium text-destructive"
+            : "font-medium"
+      }
+    >
+      {delta.label}
+    </span>
+  )
+}
+
+export function TransactionsTable({
+  items,
+  loading = false,
+  filtered = false,
+  onReverse,
+  onDeposit,
+  onClearFilter,
+}: TransactionsTableProps) {
+  if (loading) {
+    return (
+      <div className="space-y-3">
+        <Skeleton className="h-24 w-full sm:h-10" />
+        <Skeleton className="h-24 w-full sm:h-10" />
+        <Skeleton className="h-24 w-full sm:h-10" />
+      </div>
+    )
+  }
+
+  if (items.length === 0) {
+    if (filtered) {
+      return (
+        <EmptyState
+          title="Nenhuma movimentação neste período"
+          description="Ajuste o intervalo de datas ou limpe o filtro para ver o extrato completo."
+          actionLabel={onClearFilter ? "Limpar filtro" : undefined}
+          onAction={onClearFilter}
+        />
+      )
+    }
+
+    return (
+      <EmptyState
+        title="Nenhuma movimentação ainda"
+        description="Faça um depósito para começar a usar o saldo da conta."
+        actionLabel={onDeposit ? "Depositar" : undefined}
+        onAction={onDeposit}
+      />
+    )
+  }
+
+  return (
+    <>
+      <div className="space-y-3 md:hidden">
+        {items.map((transaction) => (
+          <article
+            key={transaction.id}
+            className="rounded-xl border bg-card p-4 text-sm"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium">
+                  {OPERATION_LABELS[transaction.operation]}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {formatDate(transaction.createdAt)}
+                </p>
+              </div>
+              <Badge
+                variant={
+                  transaction.status === "success" ? "secondary" : "outline"
+                }
+              >
+                {STATUS_LABELS[transaction.status]}
+              </Badge>
+            </div>
+            <div className="mt-3 flex items-end justify-between gap-3">
+              <div className="space-y-1">
+                <AmountCell transaction={transaction} />
+                <p className="text-xs text-muted-foreground">
+                  Saldo depois: {formatBrl(transaction.walletBalanceAfter)}
+                </p>
+              </div>
+              <TransactionActions
+                transaction={transaction}
+                items={items}
+                onReverse={onReverse}
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="hidden rounded-xl border md:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Data</TableHead>
+              <TableHead>Movimentação</TableHead>
+              <TableHead>Valor</TableHead>
+              <TableHead>Saldo depois</TableHead>
+              <TableHead>Situação</TableHead>
+              <TableHead className="text-right">Ações</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.map((transaction) => (
+              <TableRow key={transaction.id}>
+                <TableCell className="whitespace-nowrap text-muted-foreground">
+                  {formatDate(transaction.createdAt)}
+                </TableCell>
+                <TableCell className="font-medium">
+                  {OPERATION_LABELS[transaction.operation]}
+                </TableCell>
+                <TableCell>
+                  <AmountCell transaction={transaction} />
+                </TableCell>
+                <TableCell>
+                  {formatBrl(transaction.walletBalanceAfter)}
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    variant={
+                      transaction.status === "success" ? "secondary" : "outline"
+                    }
+                  >
+                    {STATUS_LABELS[transaction.status]}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                  <TransactionActions
+                    transaction={transaction}
+                    items={items}
+                    onReverse={onReverse}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </>
+  )
+}

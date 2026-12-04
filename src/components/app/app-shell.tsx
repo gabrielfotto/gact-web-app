@@ -1,0 +1,36 @@
+"use client"
+
+import { useRouter } from "next/navigation"
+import { useEffect } from "react"
+import { toast } from "sonner"
+
+import { AppHeader } from "@/components/app/app-header"
+import { useMe } from "@/hooks/use-me"
+import { getErrorMessage } from "@/lib/api/errors"
+import { clearAuthTokens } from "@/lib/auth/tokens"
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const router = useRouter()
+  const meQuery = useMe()
+
+  useEffect(() => {
+    if (!meQuery.isError) {
+      return
+    }
+
+    clearAuthTokens()
+    toast.error(
+      getErrorMessage(meQuery.error, "Acesso expirado. Entre novamente."),
+    )
+    router.replace("/login")
+  }, [meQuery.isError, meQuery.error, router])
+
+  return (
+    <div className="flex min-h-full flex-1 flex-col">
+      <AppHeader user={meQuery.data ?? null} loading={meQuery.isLoading} />
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:py-8">
+        {children}
+      </div>
+    </div>
+  )
+}
