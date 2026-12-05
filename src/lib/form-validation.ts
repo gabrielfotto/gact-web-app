@@ -51,12 +51,20 @@ export function setPtBrCustomValidity(
   }
 
   if (el.validity.rangeUnderflow) {
-    el.setCustomValidity(`O valor mínimo é ${el.min}.`)
+    const min =
+      el instanceof HTMLInputElement ? el.min : undefined
+    el.setCustomValidity(
+      min ? `O valor mínimo é ${min}.` : "Valor abaixo do permitido.",
+    )
     return
   }
 
   if (el.validity.rangeOverflow) {
-    el.setCustomValidity(`O valor máximo é ${el.max}.`)
+    const max =
+      el instanceof HTMLInputElement ? el.max : undefined
+    el.setCustomValidity(
+      max ? `O valor máximo é ${max}.` : "Valor acima do permitido.",
+    )
     return
   }
 
