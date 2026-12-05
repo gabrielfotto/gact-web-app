@@ -28,7 +28,7 @@
 version: '3.8'
 
 services:
-  app-gact-web:
+  app-gact-web-app:
     image: ghcr.io/gabrielfotto/gact-web-app:${APP_GACT_WEB_IMAGE_TAG:-latest}
     environment:
       NODE_ENV: production
@@ -60,15 +60,14 @@ services:
       replicas: 1
       labels:
         - traefik.enable=true
-        - traefik.docker.network=gateway
         - traefik.swarm.network=gateway
-        - 'traefik.http.routers.app-gact-web.rule=Host(`gact.ottodev.me`)'
-        - traefik.http.routers.app-gact-web.entrypoints=websecure
-        - traefik.http.routers.app-gact-web.tls=true
-        - traefik.http.routers.app-gact-web.tls.certresolver=letsencrypt
-        - traefik.http.routers.app-gact-web.service=app-gact-web
-        - traefik.http.services.app-gact-web.loadbalancer.server.port=3000
-        - traefik.http.services.app-gact-web.loadbalancer.passHostHeader=true
+        - 'traefik.http.routers.app-gact-web-app.rule=Host(`gact.ottodev.me`)'
+        - traefik.http.routers.app-gact-web-app.entrypoints=websecure
+        - traefik.http.routers.app-gact-web-app.tls=true
+        - traefik.http.routers.app-gact-web-app.tls.certresolver=letsencrypt
+        - traefik.http.routers.app-gact-web-app.service=app-gact-web-app
+        - traefik.http.services.app-gact-web-app.loadbalancer.server.port=3000
+        - traefik.http.services.app-gact-web-app.loadbalancer.passHostHeader=true
       update_config:
         parallelism: 1
         order: start-first
