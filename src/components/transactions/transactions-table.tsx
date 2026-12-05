@@ -150,7 +150,10 @@ export function TransactionsTable({
               <div className="space-y-1">
                 <AmountCell transaction={transaction} />
                 <p className="text-xs text-muted-foreground">
-                  Saldo depois: {formatBrl(transaction.walletBalanceAfter)}
+                  Antes: {formatBrl(transaction.walletBalanceBefore)}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Depois: {formatBrl(transaction.walletBalanceAfter)}
                 </p>
               </div>
               <TransactionActions
@@ -170,6 +173,7 @@ export function TransactionsTable({
               <TableHead>Data</TableHead>
               <TableHead>Movimentação</TableHead>
               <TableHead>Valor</TableHead>
+              <TableHead>Saldo antes</TableHead>
               <TableHead>Saldo depois</TableHead>
               <TableHead>Situação</TableHead>
               <TableHead className="text-right">Ações</TableHead>
@@ -186,6 +190,9 @@ export function TransactionsTable({
                 </TableCell>
                 <TableCell>
                   <AmountCell transaction={transaction} />
+                </TableCell>
+                <TableCell>
+                  {formatBrl(transaction.walletBalanceBefore)}
                 </TableCell>
                 <TableCell>
                   {formatBrl(transaction.walletBalanceAfter)}
