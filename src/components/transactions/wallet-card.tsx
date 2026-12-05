@@ -13,7 +13,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { formatBrl } from "@/lib/money"
+import { cn } from "cn"
+import { formatBrl, toCents } from "@/lib/money"
 
 type WalletCardProps = {
   balance: string | null
@@ -55,7 +56,12 @@ export function WalletCard({
           {loading ? (
             <Skeleton className="h-9 w-40" />
           ) : (
-            <p className="font-heading text-3xl font-semibold tracking-tight">
+            <p
+              className={cn(
+                "font-heading text-3xl font-semibold tracking-tight",
+                toCents(balance ?? "0.00") < BigInt(0) && "text-destructive",
+              )}
+            >
               {formatBrl(balance ?? "0.00")}
             </p>
           )}
