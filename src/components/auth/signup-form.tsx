@@ -14,9 +14,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { PasswordRules } from "@/components/auth/password-rules"
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -25,7 +25,7 @@ import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { useSignUp } from "@/hooks/use-auth-mutations"
 import { ApiError, getErrorMessage } from "@/lib/api/errors"
-import { PASSWORD_HINT, PASSWORD_PATTERN } from "@/lib/auth/constants"
+import { isPasswordValid } from "@/lib/auth/constants"
 
 export function SignupForm() {
   const router = useRouter()
@@ -41,8 +41,8 @@ export function SignupForm() {
     setError(null)
     setPasswordError(null)
 
-    if (!PASSWORD_PATTERN.test(password)) {
-      setPasswordError(PASSWORD_HINT)
+    if (!isPasswordValid(password)) {
+      setPasswordError("Atenda a todos os requisitos da senha")
       return
     }
 
@@ -111,10 +111,15 @@ export function SignupForm() {
                 required
                 minLength={12}
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  if (passwordError) {
+                    setPasswordError(null)
+                  }
+                }}
                 disabled={signUpMutation.isPending}
               />
-              <FieldDescription>{PASSWORD_HINT}</FieldDescription>
+              <PasswordRules password={password} />
               {passwordError ? <FieldError>{passwordError}</FieldError> : null}
             </Field>
 
