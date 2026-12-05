@@ -23,7 +23,7 @@ export function useSignIn() {
   return useMutation({
     mutationFn: signIn,
     onSuccess: async (result) => {
-      if ("accessToken" in result) {
+      if (!("twoFactorRequired" in result)) {
         await queryClient.invalidateQueries({ queryKey: queryKeys.auth.me })
       }
     },

@@ -1,11 +1,5 @@
 import { ApiError, parseApiErrorBody } from "@/lib/api/errors"
-import type { TokenPair } from "@/lib/api/types"
-import {
-  clearAuthTokens,
-  getAccessToken,
-  getRefreshToken,
-  setAuthTokens,
-} from "@/lib/auth/tokens"
+import { clearSignedIn } from "@/lib/auth/session-flag"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000"
 
@@ -17,27 +11,24 @@ type RequestOptions = {
   skipRefresh?: boolean
 }
 
-let refreshPromise: Promise<TokenPair | null> | null = null
+type SessionResponse = {
+  expiresIn: number
+}
 
-async function refreshTokens(): Promise<TokenPair | null> {
+let refreshPromise: Promise<boolean> | null = null
+
+async function refreshSession(): Promise<boolean> {
   if (!refreshPromise) {
     refreshPromise = (async () => {
-      const refreshToken = getRefreshToken()
-      if (!refreshToken) {
-        return null
-      }
-
       try {
-        const tokens = await apiRequest<TokenPair>("/users/token/refresh", {
+        await apiRequest<SessionResponse>("/users/token/refresh", {
           method: "POST",
-          body: { refreshToken },
           skipRefresh: true,
         })
-        setAuthTokens(tokens)
-        return tokens
+        return true
       } catch {
-        clearAuthTokens()
-        return null
+        clearSignedIn()
+        return false
       } finally {
         refreshPromise = null
       }
@@ -58,21 +49,15 @@ export async function apiRequest<T>(
     headers.set("Content-Type", "application/json")
   }
 
-  if (auth) {
-    const accessToken = getAccessToken()
-    if (accessToken) {
-      headers.set("Authorization", `Bearer ${accessToken}`)
-    }
-  }
-
   const response = await fetch(`${API_URL}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: "include",
   })
 
   if (response.status === 401 && auth && !skipRefresh) {
-    const refreshed = await refreshTokens()
+    const refreshed = await refreshSession()
     if (refreshed) {
       return apiRequest<T>(path, { ...options, skipRefresh: true })
     }

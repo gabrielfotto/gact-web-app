@@ -4,12 +4,12 @@ import type {
   PasswordRecoveryResult,
   RequestPasswordRecoveryInput,
   ResetPasswordInput,
+  SessionResponse,
   SignInInput,
   SignInResult,
-  TokenPair,
   UserResponse,
 } from "@/lib/api/types"
-import { clearAuthTokens, getRefreshToken, setAuthTokens } from "@/lib/auth/tokens"
+import { clearSignedIn, markSignedIn } from "@/lib/auth/session-flag"
 
 export async function signUp(input: CreateUserInput): Promise<UserResponse> {
   return apiRequest<UserResponse>("/users", {
@@ -23,8 +23,8 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
     method: "POST",
     body: input,
   })
-  if ("accessToken" in result) {
-    setAuthTokens(result)
+  if ("expiresIn" in result && !("twoFactorRequired" in result)) {
+    markSignedIn()
   }
   return result
 }
@@ -32,13 +32,13 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
 export async function verifyEmailTwoFactor(input: {
   challengeId: string
   pin: string
-}): Promise<TokenPair> {
-  const tokens = await apiRequest<TokenPair>("/users/sign-in/email-pin", {
+}): Promise<SessionResponse> {
+  const session = await apiRequest<SessionResponse>("/users/sign-in/email-pin", {
     method: "POST",
     body: input,
   })
-  setAuthTokens(tokens)
-  return tokens
+  markSignedIn()
+  return session
 }
 
 export async function resendEmailTwoFactor(
@@ -85,17 +85,13 @@ export async function confirmDisableEmailTwoFactor(pin: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  const refreshToken = getRefreshToken()
   try {
-    if (refreshToken) {
-      await apiRequest<void>("/users/token/revoke", {
-        method: "POST",
-        body: { refreshToken },
-        skipRefresh: true,
-      })
-    }
+    await apiRequest<void>("/users/token/revoke", {
+      method: "POST",
+      skipRefresh: true,
+    })
   } finally {
-    clearAuthTokens()
+    clearSignedIn()
   }
 }
 

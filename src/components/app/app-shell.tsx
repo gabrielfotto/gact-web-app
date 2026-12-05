@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { AppHeader } from "@/components/app/app-header"
 import { useMe } from "@/hooks/use-me"
 import { getErrorMessage } from "@/lib/api/errors"
-import { clearAuthTokens } from "@/lib/auth/tokens"
+import { clearSignedIn } from "@/lib/auth/session-flag"
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
@@ -18,7 +18,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       return
     }
 
-    clearAuthTokens()
+    clearSignedIn()
     toast.error(
       getErrorMessage(meQuery.error, "Acesso expirado. Entre novamente."),
     )

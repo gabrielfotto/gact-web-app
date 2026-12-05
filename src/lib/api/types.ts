@@ -1,6 +1,4 @@
-export type TokenPair = {
-  accessToken: string
-  refreshToken: string
+export type SessionResponse = {
   expiresIn: number
 }
 
@@ -13,7 +11,7 @@ export type UserResponse = {
 }
 
 export type SignInResult =
-  | TokenPair
+  | SessionResponse
   | {
       twoFactorRequired: true
       challengeId: string

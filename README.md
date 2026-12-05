@@ -6,7 +6,7 @@ Interface Next.js da conta digital: abertura de conta, acesso, depósitos, trans
 
 - Next.js 16 (App Router) + TypeScript + Tailwind CSS v4
 - shadcn/ui
-- Auth via Bearer (`access` / `refresh` em cookies do browser; refresh automático no client)
+- Auth via cookies httpOnly (`gact_access_token` / `gact_refresh_token`; flag `gact_signed_in` no client; refresh automático)
 
 ## Pré-requisitos
 
