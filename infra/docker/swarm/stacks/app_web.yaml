@@ -2,8 +2,11 @@
 #
 # Nome da stack no Portainer: app_gact_web
 #
-# Imagem (Docker Hub / registry):
-#   ottodev/gact-web-app
+# Imagem (GitHub Container Registry):
+#   ghcr.io/gabrielfotto/gact-web-app
+#
+# Variáveis da stack (Portainer > Environment variables):
+#   APP_GACT_WEB_IMAGE_TAG — tag fixa (ex.: sha); default latest
 #
 # Uso:
 #   - Browser: https://gact.ottodev.me → Traefik (`gateway`) → app-gact-web:3000
@@ -12,6 +15,7 @@
 #
 # Pré-requisitos:
 #   - Rede overlay: gateway
+#   - Registry ghcr.io autenticado no Portainer (Settings > Registries)
 #   - DNS: gact.ottodev.me → Traefik
 #   - CORS da API já libera https://gact.ottodev.me
 #   - NEXT_PUBLIC_* precisam estar na imagem no build (ou rebuild com os valores
@@ -25,7 +29,7 @@ version: '3.8'
 
 services:
   app-gact-web:
-    image: ottodev/gact-web-app:latest
+    image: ghcr.io/gabrielfotto/gact-web-app:${APP_GACT_WEB_IMAGE_TAG:-latest}
     environment:
       NODE_ENV: production
       TZ: America/Sao_Paulo
