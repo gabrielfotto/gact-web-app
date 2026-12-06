@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     toast.error(
       getErrorMessage(meQuery.error, "Acesso expirado. Entre novamente."),
     )
-    router.replace("/login")
+    router.replace("/login?logout=1")
   }, [meQuery.isError, meQuery.error, router])
 
   return (

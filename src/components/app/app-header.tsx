@@ -38,7 +38,7 @@ export function AppHeader({ user, loading = false }: AppHeaderProps) {
   async function onSignOut() {
     try {
       await signOutMutation.mutateAsync()
-      router.replace("/login")
+      router.replace("/login?logout=1")
       router.refresh()
     } catch (error) {
       toast.error(getErrorMessage(error, "Não foi possível encerrar o acesso"))

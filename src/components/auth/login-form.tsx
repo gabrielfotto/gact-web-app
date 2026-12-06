@@ -34,6 +34,7 @@ export function LoginForm() {
   const resendMutation = useResendEmailTwoFactor()
   const registered = searchParams.get("registered") === "1"
   const resetDone = searchParams.get("reset") === "1"
+  const fromLogout = searchParams.get("logout") === "1"
   const nextPath = searchParams.get("next") || "/"
 
   const [email, setEmail] = useState("")
@@ -44,13 +45,19 @@ export function LoginForm() {
   const { secondsLeft, isCoolingDown, start: startResendCooldown } =
     useResendCooldown(challengeId)
 
-  // Volta do reset de senha: não reexibir erro/toast do login anterior à recovery.
+  // Logout / reset: sempre voltar à tela de e-mail+senha (não reaproveitar challenge 2FA).
   useLayoutEffect(() => {
-    if (!resetDone) return
+    if (!resetDone && !fromLogout) return
+    setChallengeId(null)
+    setPin("")
     setError(null)
     signInMutation.reset()
+    verifyMutation.reset()
     toast.dismiss()
-  }, [resetDone]) // eslint-disable-line react-hooks/exhaustive-deps -- só ao montar com ?reset=1
+    if (fromLogout) {
+      router.replace("/login", { scroll: false })
+    }
+  }, [resetDone, fromLogout]) // eslint-disable-line react-hooks/exhaustive-deps -- query flags de entrada
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -87,6 +94,8 @@ export function LoginForm() {
     }
     try {
       await verifyMutation.mutateAsync({ challengeId, pin })
+      setChallengeId(null)
+      setPin("")
       toast.success("Acesso liberado")
       router.replace(nextPath)
       router.refresh()
