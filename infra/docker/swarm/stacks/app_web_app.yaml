@@ -10,13 +10,14 @@
 #
 # Uso:
 #   - Browser: https://gact.ottodev.me → Traefik (`gateway`) → app-gact-web:3000
-#   - API: NEXT_PUBLIC_API_URL → https://gact-api.ottodev.me
+#   - API: NEXT_PUBLIC_API_URL → https://gact.ottodev.me/api (mesmo Host, path)
 #   - Só na overlay `gateway` (Traefik). Não liga a `data`.
 #
 # Pré-requisitos:
 #   - Rede overlay: gateway
 #   - Registry ghcr.io autenticado no Portainer (Settings > Registries)
 #   - DNS: gact.ottodev.me → Traefik
+#   - Stack da API com PathPrefix `/api` (prioridade maior que este router)
 #   - CORS da API já libera https://gact.ottodev.me
 #   - NEXT_PUBLIC_* precisam estar na imagem no build (ou rebuild com os valores
 #     abaixo). Em runtime só afetam o server do Next, não o bundle do browser.
@@ -35,7 +36,7 @@ services:
       TZ: America/Sao_Paulo
       HOSTNAME: 0.0.0.0
       PORT: '3000'
-      NEXT_PUBLIC_API_URL: https://gact-api.ottodev.me
+      NEXT_PUBLIC_API_URL: https://gact.ottodev.me/api
       NEXT_PUBLIC_OBSERVE_KEY: pk_wLKFZLrq8nVTYkEH7VTT2bpkOvdRu1Vy
     networks:
       - gateway
@@ -61,7 +62,8 @@ services:
       labels:
         - traefik.enable=true
         - traefik.swarm.network=gateway
-        - 'traefik.http.routers.app-gact-web-app.rule=Host(`gact.ottodev.me`)'
+        - 'traefik.http.routers.app-gact-web-app.rule=Host(`gact.ottodev.me`) && !PathPrefix(`/api`)'
+        - traefik.http.routers.app-gact-web-app.priority=1
         - traefik.http.routers.app-gact-web-app.entrypoints=websecure
         - traefik.http.routers.app-gact-web-app.tls=true
         - traefik.http.routers.app-gact-web-app.tls.certresolver=letsencrypt

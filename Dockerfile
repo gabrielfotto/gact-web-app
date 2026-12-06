@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 #   docker build \
-#     --build-arg NEXT_PUBLIC_API_URL=https://gact-api.ottodev.me \
+#     --build-arg NEXT_PUBLIC_API_URL=https://gact.ottodev.me/api \
 #     --build-arg NEXT_PUBLIC_OBSERVE_KEY=pk_... \
 #     -t ottodev/gact-web-app:latest .
 #
@@ -18,7 +18,7 @@ FROM deps AS builder
 WORKDIR /app
 COPY . .
 
-ARG NEXT_PUBLIC_API_URL=https://gact-api.ottodev.me
+ARG NEXT_PUBLIC_API_URL=https://gact.ottodev.me/api
 ARG NEXT_PUBLIC_OBSERVE_KEY=
 ARG NEXT_PUBLIC_OBSERVE_RELEASE=
 
