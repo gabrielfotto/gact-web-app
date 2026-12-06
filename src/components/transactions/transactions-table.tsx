@@ -1,5 +1,7 @@
 "use client"
 
+import { Undo2Icon } from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -55,6 +57,7 @@ function TransactionActions({
 
   return (
     <Button variant="ghost" size="sm" onClick={() => onReverse?.(transaction)}>
+      <Undo2Icon />
       Estornar
     </Button>
   )

@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { ArrowDownToLineIcon, ArrowLeftRightIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { DepositDialog } from "@/components/transactions/deposit-dialog"
@@ -113,6 +114,7 @@ export function TransactionsPage() {
             onClick={() => setTransferOpen(true)}
             disabled={Boolean(error) && !loading}
           >
+            <ArrowLeftRightIcon />
             Transferir
           </Button>
           <Button
@@ -120,6 +122,7 @@ export function TransactionsPage() {
             onClick={() => setDepositOpen(true)}
             disabled={Boolean(error) && !loading}
           >
+            <ArrowDownToLineIcon />
             Depositar
           </Button>
         </div>
