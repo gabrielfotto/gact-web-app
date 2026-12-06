@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
 import { toast } from "sonner"
 
 import { AuthCard } from "@/components/auth/auth-card"
@@ -43,6 +43,14 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null)
   const { secondsLeft, isCoolingDown, start: startResendCooldown } =
     useResendCooldown(challengeId)
+
+  // Volta do reset de senha: não reexibir erro/toast do login anterior à recovery.
+  useLayoutEffect(() => {
+    if (!resetDone) return
+    setError(null)
+    signInMutation.reset()
+    toast.dismiss()
+  }, [resetDone]) // eslint-disable-line react-hooks/exhaustive-deps -- só ao montar com ?reset=1
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
