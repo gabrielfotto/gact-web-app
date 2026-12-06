@@ -12,6 +12,7 @@ export default function SettingsPage() {
           variant="ghost"
           size="sm"
           className="-ml-2 w-fit text-muted-foreground"
+          nativeButton={false}
           render={<Link href="/" />}
         >
           <ArrowLeftIcon />
