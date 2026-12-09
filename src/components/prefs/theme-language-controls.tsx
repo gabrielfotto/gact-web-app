@@ -1,9 +1,10 @@
 "use client"
 
-import { LanguagesIcon, MonitorIcon, MoonIcon, SunIcon } from "lucide-react"
+import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useEffect, useState } from "react"
 
+import { LocaleFlag } from "@/components/prefs/locale-flag"
 import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
@@ -12,7 +13,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { AppLocale, ThemePreference } from "@/lib/shared-prefs"
@@ -43,7 +43,7 @@ export function ThemeLanguageControls({
   }
 
   return (
-    <div className={className}>
+    <div className={`flex items-center gap-2 ${className ?? ""}`}>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -51,7 +51,7 @@ export function ThemeLanguageControls({
               variant="outline"
               size="icon"
               className="rounded-full"
-              aria-label={`${t("prefs.theme")} / ${t("prefs.language")}`}
+              aria-label={t("prefs.theme")}
             />
           }
         >
@@ -63,37 +63,63 @@ export function ThemeLanguageControls({
             <MoonIcon />
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align={align} className="w-48">
+        <DropdownMenuContent align={align} className="w-44">
           <DropdownMenuGroup>
             <DropdownMenuLabel>{t("prefs.theme")}</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => onTheme("light")}>
               <SunIcon />
-              {t("prefs.light")}
-              {mounted && theme === "light" ? " ·" : ""}
+              <span className="flex-1">{t("prefs.light")}</span>
+              {mounted && theme === "light" ? (
+                <CheckIcon className="size-3.5 opacity-70" />
+              ) : null}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onTheme("dark")}>
               <MoonIcon />
-              {t("prefs.dark")}
-              {mounted && theme === "dark" ? " ·" : ""}
+              <span className="flex-1">{t("prefs.dark")}</span>
+              {mounted && theme === "dark" ? (
+                <CheckIcon className="size-3.5 opacity-70" />
+              ) : null}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onTheme("system")}>
               <MonitorIcon />
-              {t("prefs.system")}
-              {mounted && theme === "system" ? " ·" : ""}
+              <span className="flex-1">{t("prefs.system")}</span>
+              {mounted && theme === "system" ? (
+                <CheckIcon className="size-3.5 opacity-70" />
+              ) : null}
             </DropdownMenuItem>
           </DropdownMenuGroup>
-          <DropdownMenuSeparator />
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-full"
+              aria-label={t("prefs.language")}
+            />
+          }
+        >
+          <LocaleFlag locale={locale} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align={align} className="w-44">
           <DropdownMenuGroup>
             <DropdownMenuLabel>{t("prefs.language")}</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => onLocale("pt")}>
-              <LanguagesIcon />
-              {t("prefs.portuguese")}
-              {locale === "pt" ? " ·" : ""}
+              <LocaleFlag locale="pt" />
+              <span className="flex-1">{t("prefs.portuguese")}</span>
+              {locale === "pt" ? (
+                <CheckIcon className="size-3.5 opacity-70" />
+              ) : null}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onLocale("en")}>
-              <LanguagesIcon />
-              {t("prefs.english")}
-              {locale === "en" ? " ·" : ""}
+              <LocaleFlag locale="en" />
+              <span className="flex-1">{t("prefs.english")}</span>
+              {locale === "en" ? (
+                <CheckIcon className="size-3.5 opacity-70" />
+              ) : null}
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
