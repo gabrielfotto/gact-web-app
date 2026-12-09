@@ -19,7 +19,6 @@
 #   - DNS: gact.portfolio.ottodev.me → Traefik
 #   - Stack da API com PathPrefix `/api` (prioridade maior que este router)
 #   - CORS da API libera https://gact.portfolio.ottodev.me
-#     (e temporariamente https://gact.ottodev.me — remover depois)
 #   - NEXT_PUBLIC_* precisam estar na imagem no build (ou rebuild com os valores
 #     abaixo). Em runtime só afetam o server do Next, não o bundle do browser.
 #
@@ -64,8 +63,7 @@ services:
       labels:
         - traefik.enable=true
         - traefik.swarm.network=gateway
-        # TODO: remover Host(`gact.ottodev.me`) depois da migração para portfolio.*
-        - 'traefik.http.routers.app-gact-web-app.rule=(Host(`gact.portfolio.ottodev.me`) || Host(`gact.ottodev.me`)) && !PathPrefix(`/api`)'
+        - 'traefik.http.routers.app-gact-web-app.rule=Host(`gact.portfolio.ottodev.me`) && !PathPrefix(`/api`)'
         - traefik.http.routers.app-gact-web-app.priority=1
         - traefik.http.routers.app-gact-web-app.entrypoints=websecure
         - traefik.http.routers.app-gact-web-app.tls=true

@@ -25,7 +25,7 @@ App em `http://localhost:4000`.
 
 | Variável | Padrão | Uso |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:3000` | Base URL da API Nest. Em produção: `https://gact.ottodev.me/api` (mesmo host, path). |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:3000` | Base URL da API Nest. Em produção: `https://gact.portfolio.ottodev.me/api` (mesmo host, path). |
 
 ## Scripts
 

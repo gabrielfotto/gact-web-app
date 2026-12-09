@@ -3,7 +3,7 @@
 # Autenticação: GITHUB_TOKEN (packages: write). Não precisa de secret Docker Hub.
 #
 # Variáveis (Settings → Secrets and variables → Actions → Variables):
-#   NEXT_PUBLIC_API_URL — default https://gact.ottodev.me/api
+#   NEXT_PUBLIC_API_URL — default https://gact.portfolio.ottodev.me/api
 #   NEXT_PUBLIC_OBSERVE_KEY — public key do Observe (pk_…)
 #
 # Imagem publicada:
@@ -59,7 +59,7 @@ jobs:
         id: args
         run: |
           api_url="${{ vars.NEXT_PUBLIC_API_URL }}"
-          echo "api_url=${api_url:-https://gact.ottodev.me/api}" >> "$GITHUB_OUTPUT"
+          echo "api_url=${api_url:-https://gact.portfolio.ottodev.me/api}" >> "$GITHUB_OUTPUT"
           echo "observe_key=${{ vars.NEXT_PUBLIC_OBSERVE_KEY }}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/build-push-action@v7
