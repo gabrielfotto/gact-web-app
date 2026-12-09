@@ -58,9 +58,16 @@ export function PasswordResetForm() {
         pin,
         password,
       })
+      setEmail("")
+      setPin("")
+      setPassword("")
+      setError(null)
+      setPasswordError(null)
       toast.success("Senha atualizada")
       router.replace("/login?reset=1")
     } catch (err) {
+      setPin("")
+      setPassword("")
       const message = getErrorMessage(
         err,
         "Não foi possível atualizar a senha",

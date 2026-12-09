@@ -62,9 +62,12 @@ export function TwoFactorSettings() {
       const result = enabled
         ? await requestDisable.mutateAsync(password)
         : await requestEnable.mutateAsync(password)
+      setPassword("")
+      setError(null)
       toast.success(result.message)
       setStep("pin")
     } catch (err) {
+      setPassword("")
       setError(getErrorMessage(err, "Não foi possível enviar o código"))
     }
   }
@@ -86,6 +89,7 @@ export function TwoFactorSettings() {
       }
       reset()
     } catch (err) {
+      setPin("")
       setError(getErrorMessage(err, "Não foi possível confirmar o código"))
     }
   }

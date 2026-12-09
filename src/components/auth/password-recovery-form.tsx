@@ -35,10 +35,13 @@ export function PasswordRecoveryForm() {
     setError(null)
 
     try {
+      const normalizedEmail = email.trim().toLowerCase()
       const result = await recoveryMutation.mutateAsync({ email })
+      setEmail("")
+      setError(null)
       toast.success(result.message)
       router.push(
-        `/password-reset?email=${encodeURIComponent(email.trim().toLowerCase())}`,
+        `/password-reset?email=${encodeURIComponent(normalizedEmail)}`,
       )
     } catch (err) {
       const message = getErrorMessage(

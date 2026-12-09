@@ -48,9 +48,15 @@ export function SignupForm() {
 
     try {
       await signUpMutation.mutateAsync({ name, email, password })
+      setName("")
+      setEmail("")
+      setPassword("")
+      setError(null)
+      setPasswordError(null)
       toast.success("Conta aberta")
       router.replace("/login?registered=1")
     } catch (err) {
+      setPassword("")
       const message = getErrorMessage(err, "Não foi possível abrir a conta")
       setError(
         err instanceof ApiError && err.messages.length > 1

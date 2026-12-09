@@ -65,6 +65,8 @@ export function LoginForm() {
 
     try {
       const result = await signInMutation.mutateAsync({ email, password })
+      setEmail("")
+      setPassword("")
       if ("twoFactorRequired" in result) {
         startResendCooldown(result.challengeId)
         setChallengeId(result.challengeId)
@@ -72,10 +74,12 @@ export function LoginForm() {
         toast.success("Enviamos um código para o seu e-mail")
         return
       }
+      setError(null)
       toast.success("Acesso liberado")
       router.replace(nextPath)
       router.refresh()
     } catch (err) {
+      setPassword("")
       const message = getErrorMessage(err, "Não foi possível acessar a conta")
       setError(message)
       if (!(err instanceof ApiError && err.statusCode === 401)) {
@@ -96,10 +100,12 @@ export function LoginForm() {
       await verifyMutation.mutateAsync({ challengeId, pin })
       setChallengeId(null)
       setPin("")
+      setError(null)
       toast.success("Acesso liberado")
       router.replace(nextPath)
       router.refresh()
     } catch (err) {
+      setPin("")
       const message = getErrorMessage(err, "Código inválido ou expirado")
       setError(message)
       toast.error(message)
