@@ -6,6 +6,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { AuthCard } from "@/components/auth/auth-card"
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
   CardContent,
@@ -26,6 +27,7 @@ import { getErrorMessage } from "@/lib/api/errors"
 
 export function PasswordRecoveryForm() {
   const router = useRouter()
+  const { t } = useLocale()
   const recoveryMutation = usePasswordRecovery()
   const [email, setEmail] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -44,10 +46,7 @@ export function PasswordRecoveryForm() {
         `/password-reset?email=${encodeURIComponent(normalizedEmail)}`,
       )
     } catch (err) {
-      const message = getErrorMessage(
-        err,
-        "Não foi possível iniciar a recuperação de acesso",
-      )
+      const message = getErrorMessage(err, t("auth.recoveryFailed"))
       setError(message)
       toast.error(message)
     }
@@ -56,17 +55,14 @@ export function PasswordRecoveryForm() {
   return (
     <AuthCard>
       <CardHeader>
-        <CardTitle>Recuperar acesso</CardTitle>
-        <CardDescription>
-          Enviaremos um código de verificação ao e-mail cadastrado, se a conta
-          existir.
-        </CardDescription>
+        <CardTitle>{t("auth.recoveryTitle")}</CardTitle>
+        <CardDescription>{t("auth.recoveryDescription")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <FieldGroup>
             <Field data-invalid={Boolean(error) || undefined}>
-              <FieldLabel htmlFor="email">E-mail da conta</FieldLabel>
+              <FieldLabel htmlFor="email">{t("auth.accountEmail")}</FieldLabel>
               <Input
                 id="email"
                 name="email"
@@ -88,17 +84,19 @@ export function PasswordRecoveryForm() {
             disabled={recoveryMutation.isPending}
             size="lg"
           >
-            {recoveryMutation.isPending ? "Enviando…" : "Enviar código"}
+            {recoveryMutation.isPending
+              ? t("auth.sending")
+              : t("auth.sendCode")}
           </Button>
         </form>
       </CardContent>
       <CardFooter className="justify-center text-sm text-muted-foreground">
-        Lembrou a senha?{" "}
+        {t("auth.rememberedPassword")}{" "}
         <Link
           href="/login"
           className="ml-1 font-medium text-foreground underline-offset-4 hover:underline"
         >
-          Acessar conta
+          {t("auth.accessAccount")}
         </Link>
       </CardFooter>
     </AuthCard>

@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -29,6 +30,7 @@ type DepositDialogProps = {
 }
 
 export function DepositDialog({ open, onOpenChange }: DepositDialogProps) {
+  const { t } = useLocale()
   const createTransaction = useCreateTransaction()
   const [value, setValue] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -44,7 +46,7 @@ export function DepositDialog({ open, onOpenChange }: DepositDialogProps) {
 
     const normalized = normalizeMoneyInput(value)
     if (!normalized) {
-      setError("Informe um valor positivo com até 2 casas decimais")
+      setError(t("transactions.invalidAmount"))
       return
     }
 
@@ -53,14 +55,11 @@ export function DepositDialog({ open, onOpenChange }: DepositDialogProps) {
         operation: "deposit",
         value: normalized,
       })
-      toast.success("Depósito creditado")
+      toast.success(t("transactions.depositSuccess"))
       reset()
       onOpenChange(false)
     } catch (err) {
-      const message = getErrorMessage(
-        err,
-        "Não foi possível concluir o depósito",
-      )
+      const message = getErrorMessage(err, t("transactions.depositFailed"))
       setError(message)
       toast.error(message)
     }
@@ -78,16 +77,18 @@ export function DepositDialog({ open, onOpenChange }: DepositDialogProps) {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Depositar</DialogTitle>
+          <DialogTitle>{t("transactions.depositTitle")}</DialogTitle>
           <DialogDescription>
-            Credite um valor no saldo disponível da sua conta.
+            {t("transactions.depositDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <FieldGroup>
             <Field data-invalid={Boolean(error) || undefined}>
-              <FieldLabel htmlFor="deposit-value">Valor do depósito</FieldLabel>
+              <FieldLabel htmlFor="deposit-value">
+                {t("transactions.depositValue")}
+              </FieldLabel>
               <CurrencyInput
                 id="deposit-value"
                 value={value}
@@ -106,12 +107,12 @@ export function DepositDialog({ open, onOpenChange }: DepositDialogProps) {
               onClick={() => onOpenChange(false)}
               disabled={createTransaction.isPending}
             >
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={createTransaction.isPending}>
               {createTransaction.isPending
-                ? "Creditando…"
-                : "Confirmar depósito"}
+                ? t("transactions.crediting")
+                : t("transactions.confirmDeposit")}
             </Button>
           </DialogFooter>
         </form>

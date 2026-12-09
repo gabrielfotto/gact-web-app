@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -31,6 +32,7 @@ type TransferDialogProps = {
 }
 
 export function TransferDialog({ open, onOpenChange }: TransferDialogProps) {
+  const { t } = useLocale()
   const createTransaction = useCreateTransaction()
   const [value, setValue] = useState("")
   const [destinationAddressId, setDestinationAddressId] = useState("")
@@ -48,13 +50,13 @@ export function TransferDialog({ open, onOpenChange }: TransferDialogProps) {
 
     const normalized = normalizeMoneyInput(value)
     if (!normalized) {
-      setError("Informe um valor positivo com até 2 casas decimais")
+      setError(t("transactions.invalidAmount"))
       return
     }
 
     const address = destinationAddressId.trim().toUpperCase()
     if (!address) {
-      setError("Informe a chave de recebimento da conta destino")
+      setError(t("transactions.missingDestination"))
       return
     }
 
@@ -64,14 +66,11 @@ export function TransferDialog({ open, onOpenChange }: TransferDialogProps) {
         value: normalized,
         destinationAddressId: address,
       })
-      toast.success("Transferência enviada")
+      toast.success(t("transactions.transferSuccess"))
       reset()
       onOpenChange(false)
     } catch (err) {
-      const message = getErrorMessage(
-        err,
-        "Não foi possível concluir a transferência",
-      )
+      const message = getErrorMessage(err, t("transactions.transferFailed"))
       setError(message)
       toast.error(message)
     }
@@ -89,9 +88,9 @@ export function TransferDialog({ open, onOpenChange }: TransferDialogProps) {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Transferir</DialogTitle>
+          <DialogTitle>{t("transactions.transferTitle")}</DialogTitle>
           <DialogDescription>
-            Envie saldo para outra conta usando a chave de recebimento.
+            {t("transactions.transferDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -99,7 +98,7 @@ export function TransferDialog({ open, onOpenChange }: TransferDialogProps) {
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="transfer-value">
-                Valor da transferência
+                {t("transactions.transferValue")}
               </FieldLabel>
               <CurrencyInput
                 id="transfer-value"
@@ -112,7 +111,7 @@ export function TransferDialog({ open, onOpenChange }: TransferDialogProps) {
 
             <Field data-invalid={Boolean(error) || undefined}>
               <FieldLabel htmlFor="transfer-address">
-                Chave da conta destino
+                {t("transactions.destinationKey")}
               </FieldLabel>
               <Input
                 id="transfer-address"
@@ -126,7 +125,7 @@ export function TransferDialog({ open, onOpenChange }: TransferDialogProps) {
                 autoCapitalize="characters"
               />
               <FieldDescription>
-                Código de 8 caracteres da conta que receberá o valor.
+                {t("transactions.destinationKeyHint")}
               </FieldDescription>
               {error ? <FieldError>{error}</FieldError> : null}
             </Field>
@@ -139,12 +138,12 @@ export function TransferDialog({ open, onOpenChange }: TransferDialogProps) {
               onClick={() => onOpenChange(false)}
               disabled={createTransaction.isPending}
             >
-              Cancelar
+              {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={createTransaction.isPending}>
               {createTransaction.isPending
-                ? "Enviando…"
-                : "Confirmar transferência"}
+                ? t("transactions.sending")
+                : t("transactions.confirmTransfer")}
             </Button>
           </DialogFooter>
         </form>

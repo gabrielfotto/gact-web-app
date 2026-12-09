@@ -6,6 +6,8 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { AuthCard } from "@/components/auth/auth-card"
+import { PasswordRules } from "@/components/auth/password-rules"
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
   CardContent,
@@ -14,7 +16,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { PasswordRules } from "@/components/auth/password-rules"
 import {
   Field,
   FieldError,
@@ -30,6 +31,7 @@ import { isPasswordValid } from "@/lib/auth/constants"
 export function PasswordResetForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { t } = useLocale()
   const resetMutation = usePasswordReset()
   const [email, setEmail] = useState(searchParams.get("email") ?? "")
   const [pin, setPin] = useState("")
@@ -43,12 +45,12 @@ export function PasswordResetForm() {
     setPasswordError(null)
 
     if (!/^\d{6}$/.test(pin)) {
-      setError("Informe o código de 6 dígitos recebido por e-mail")
+      setError(t("auth.invalidPin"))
       return
     }
 
     if (!isPasswordValid(password)) {
-      setPasswordError("Atenda a todos os requisitos da senha")
+      setPasswordError(t("auth.passwordRequirements"))
       return
     }
 
@@ -63,15 +65,12 @@ export function PasswordResetForm() {
       setPassword("")
       setError(null)
       setPasswordError(null)
-      toast.success("Senha atualizada")
+      toast.success(t("auth.passwordUpdated"))
       router.replace("/login?reset=1")
     } catch (err) {
       setPin("")
       setPassword("")
-      const message = getErrorMessage(
-        err,
-        "Não foi possível atualizar a senha",
-      )
+      const message = getErrorMessage(err, t("auth.resetFailed"))
       setError(message)
       toast.error(message)
     }
@@ -80,16 +79,14 @@ export function PasswordResetForm() {
   return (
     <AuthCard>
       <CardHeader>
-        <CardTitle>Definir nova senha</CardTitle>
-        <CardDescription>
-          Confirme o código de verificação e cadastre uma nova senha de acesso.
-        </CardDescription>
+        <CardTitle>{t("auth.resetTitle")}</CardTitle>
+        <CardDescription>{t("auth.resetDescription")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="email">E-mail da conta</FieldLabel>
+              <FieldLabel htmlFor="email">{t("auth.accountEmail")}</FieldLabel>
               <Input
                 id="email"
                 name="email"
@@ -103,7 +100,7 @@ export function PasswordResetForm() {
             </Field>
 
             <Field data-invalid={Boolean(error) || undefined}>
-              <FieldLabel htmlFor="pin">Código de verificação</FieldLabel>
+              <FieldLabel htmlFor="pin">{t("auth.verificationCode")}</FieldLabel>
               <Input
                 id="pin"
                 name="pin"
@@ -122,7 +119,7 @@ export function PasswordResetForm() {
             </Field>
 
             <Field data-invalid={Boolean(passwordError) || undefined}>
-              <FieldLabel htmlFor="password">Nova senha de acesso</FieldLabel>
+              <FieldLabel htmlFor="password">{t("auth.newPassword")}</FieldLabel>
               <PasswordInput
                 id="password"
                 name="password"
@@ -150,18 +147,20 @@ export function PasswordResetForm() {
             disabled={resetMutation.isPending}
             size="lg"
           >
-            {resetMutation.isPending ? "Atualizando…" : "Atualizar senha"}
+            {resetMutation.isPending
+              ? t("auth.updating")
+              : t("auth.updatePassword")}
           </Button>
         </form>
       </CardContent>
       <CardFooter className="flex flex-col gap-2 text-sm text-muted-foreground">
         <p>
-          Não recebeu o código?{" "}
+          {t("auth.noCode")}{" "}
           <Link
             href="/password-recovery"
             className="font-medium text-foreground underline-offset-4 hover:underline"
           >
-            Solicitar novamente
+            {t("auth.requestAgain")}
           </Link>
         </p>
         <p>
@@ -169,7 +168,7 @@ export function PasswordResetForm() {
             href="/login"
             className="font-medium text-foreground underline-offset-4 hover:underline"
           >
-            Voltar ao acesso
+            {t("auth.backToAccess")}
           </Link>
         </p>
       </CardFooter>

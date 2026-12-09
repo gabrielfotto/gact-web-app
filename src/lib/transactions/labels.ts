@@ -1,17 +1,18 @@
+import type { MessageKey } from "@/i18n"
 import type { LedgerOperation, Transaction } from "@/lib/api/types"
 
-export const OPERATION_LABELS: Record<LedgerOperation, string> = {
-  deposited: "Depósito",
-  deposit_reversed: "Estorno de depósito",
-  transfer_sent: "Transferência enviada",
-  transfer_received: "Transferência recebida",
-  transfer_reversed: "Estorno de transferência",
+export const OPERATION_MESSAGE_KEYS: Record<LedgerOperation, MessageKey> = {
+  deposited: "operations.deposited",
+  deposit_reversed: "operations.deposit_reversed",
+  transfer_sent: "operations.transfer_sent",
+  transfer_received: "operations.transfer_received",
+  transfer_reversed: "operations.transfer_reversed",
 }
 
-export const STATUS_LABELS = {
-  pending: "Em processamento",
-  success: "Liquidada",
-} as const
+export const STATUS_MESSAGE_KEYS = {
+  pending: "status.pending",
+  success: "status.success",
+} as const satisfies Record<string, MessageKey>
 
 export function canRequestReverse(transaction: Transaction): boolean {
   return (

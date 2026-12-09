@@ -2,6 +2,7 @@
 
 import { toast } from "sonner"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -15,7 +16,7 @@ import { useCreateTransaction } from "@/hooks/use-create-transaction"
 import { getErrorMessage } from "@/lib/api/errors"
 import type { Transaction } from "@/lib/api/types"
 import { formatBrl } from "@/lib/money"
-import { OPERATION_LABELS } from "@/lib/transactions/labels"
+import { OPERATION_MESSAGE_KEYS } from "@/lib/transactions/labels"
 
 type ReverseDialogProps = {
   transaction: Transaction | null
@@ -28,6 +29,7 @@ export function ReverseDialog({
   open,
   onOpenChange,
 }: ReverseDialogProps) {
+  const { t } = useLocale()
   const createTransaction = useCreateTransaction()
 
   async function onConfirm() {
@@ -45,10 +47,10 @@ export function ReverseDialog({
         operation,
         originalTransactionId: transaction.id,
       })
-      toast.success("Estorno liquidado")
+      toast.success(t("transactions.reverseSuccess"))
       onOpenChange(false)
     } catch (err) {
-      toast.error(getErrorMessage(err, "Não foi possível concluir o estorno"))
+      toast.error(getErrorMessage(err, t("transactions.reverseFailed")))
     }
   }
 
@@ -56,21 +58,24 @@ export function ReverseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Confirmar estorno</DialogTitle>
+          <DialogTitle>{t("transactions.reverseTitle")}</DialogTitle>
           <DialogDescription>
-            Será gerado um lançamento revertendo o valor integral desta
-            movimentação.
+            {t("transactions.reverseDescription")}
           </DialogDescription>
         </DialogHeader>
 
         {transaction ? (
           <div className="space-y-2 rounded-lg bg-muted/50 px-3 py-3 text-sm">
             <p>
-              <span className="text-muted-foreground">Movimentação:</span>{" "}
-              {OPERATION_LABELS[transaction.operation]}
+              <span className="text-muted-foreground">
+                {t("transactions.movementLabel")}:
+              </span>{" "}
+              {t(OPERATION_MESSAGE_KEYS[transaction.operation])}
             </p>
             <p>
-              <span className="text-muted-foreground">Valor:</span>{" "}
+              <span className="text-muted-foreground">
+                {t("transactions.valueLabel")}:
+              </span>{" "}
               {formatBrl(transaction.value)}
             </p>
           </div>
@@ -83,7 +88,7 @@ export function ReverseDialog({
             onClick={() => onOpenChange(false)}
             disabled={createTransaction.isPending}
           >
-            Cancelar
+            {t("common.cancel")}
           </Button>
           <Button
             type="button"
@@ -92,8 +97,8 @@ export function ReverseDialog({
             disabled={createTransaction.isPending || !transaction}
           >
             {createTransaction.isPending
-              ? "Estornando…"
-              : "Confirmar estorno"}
+              ? t("transactions.reversing")
+              : t("transactions.confirmReverse")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,10 +1,11 @@
 "use client"
 
 import { format, parseISO } from "date-fns"
-import { ptBR } from "date-fns/locale"
+import { enUS, ptBR } from "date-fns/locale"
 import { CalendarIcon } from "lucide-react"
 import type { DateRange } from "react-day-picker"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -45,22 +46,6 @@ function toDateRange(value: DateRangeFilter): DateRange | undefined {
   }
 }
 
-function formatRangeLabel(range: DateRange | undefined) {
-  if (!range?.from) {
-    return "Selecionar período"
-  }
-
-  if (!range.to) {
-    return format(range.from, "dd MMM yyyy", { locale: ptBR })
-  }
-
-  return `${format(range.from, "dd MMM yyyy", { locale: ptBR })} - ${format(
-    range.to,
-    "dd MMM yyyy",
-    { locale: ptBR },
-  )}`
-}
-
 export function TransactionsDateFilter({
   value,
   draft,
@@ -70,9 +55,27 @@ export function TransactionsDateFilter({
   onClear,
   disabled = false,
 }: TransactionsDateFilterProps) {
+  const { locale, t } = useLocale()
+  const dateLocale = locale === "en" ? enUS : ptBR
   const hasActiveFilter = Boolean(value.from || value.to)
   const hasDraft = Boolean(draft.from || draft.to)
   const selectedRange = toDateRange(draft)
+
+  function formatRangeLabel(range: DateRange | undefined) {
+    if (!range?.from) {
+      return t("transactions.selectPeriod")
+    }
+
+    if (!range.to) {
+      return format(range.from, "dd MMM yyyy", { locale: dateLocale })
+    }
+
+    return `${format(range.from, "dd MMM yyyy", { locale: dateLocale })} - ${format(
+      range.to,
+      "dd MMM yyyy",
+      { locale: dateLocale },
+    )}`
+  }
 
   return (
     <form
@@ -84,7 +87,9 @@ export function TransactionsDateFilter({
     >
       <FieldGroup className="gap-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <Field data-invalid={Boolean(error) || undefined}>
-          <FieldLabel htmlFor="transactions-date-range">Período</FieldLabel>
+          <FieldLabel htmlFor="transactions-date-range">
+            {t("transactions.period")}
+          </FieldLabel>
           <Popover>
             <PopoverTrigger
               render={
@@ -105,6 +110,7 @@ export function TransactionsDateFilter({
               <Calendar
                 mode="range"
                 numberOfMonths={2}
+                locale={dateLocale}
                 defaultMonth={selectedRange?.from}
                 selected={selectedRange}
                 onSelect={(range) =>
@@ -127,7 +133,7 @@ export function TransactionsDateFilter({
             className="flex-1 sm:flex-none"
             disabled={disabled}
           >
-            Filtrar
+            {t("transactions.filter")}
           </Button>
           <Button
             type="button"
@@ -137,7 +143,7 @@ export function TransactionsDateFilter({
             onClick={onClear}
             disabled={disabled || (!hasActiveFilter && !hasDraft)}
           >
-            Limpar
+            {t("transactions.clear")}
           </Button>
         </div>
       </FieldGroup>

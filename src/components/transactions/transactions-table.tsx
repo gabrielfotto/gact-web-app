@@ -2,6 +2,7 @@
 
 import { Undo2Icon } from "lucide-react"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
@@ -15,12 +16,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import type { Transaction } from "@/lib/api/types"
+import { LOCALE_HTML_LANG } from "@/lib/shared-prefs"
 import { formatBrl, signedDelta } from "@/lib/money"
 import {
   canRequestReverse,
   isAlreadyReversed,
-  OPERATION_LABELS,
-  STATUS_LABELS,
+  OPERATION_MESSAGE_KEYS,
+  STATUS_MESSAGE_KEYS,
 } from "@/lib/transactions/labels"
 
 type TransactionsTableProps = {
@@ -30,37 +32,6 @@ type TransactionsTableProps = {
   onReverse?: (transaction: Transaction) => void
   onDeposit?: () => void
   onClearFilter?: () => void
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(value))
-}
-
-function TransactionActions({
-  transaction,
-  items,
-  onReverse,
-}: {
-  transaction: Transaction
-  items: Transaction[]
-  onReverse?: (transaction: Transaction) => void
-}) {
-  const reversible =
-    canRequestReverse(transaction) && !isAlreadyReversed(transaction, items)
-
-  if (!reversible) {
-    return <span className="text-muted-foreground">—</span>
-  }
-
-  return (
-    <Button variant="ghost" size="sm" onClick={() => onReverse?.(transaction)}>
-      <Undo2Icon />
-      Estornar
-    </Button>
-  )
 }
 
 function AmountCell({ transaction }: { transaction: Transaction }) {
@@ -92,6 +63,42 @@ export function TransactionsTable({
   onDeposit,
   onClearFilter,
 }: TransactionsTableProps) {
+  const { locale, t } = useLocale()
+
+  function formatDate(value: string) {
+    return new Intl.DateTimeFormat(LOCALE_HTML_LANG[locale], {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(new Date(value))
+  }
+
+  function TransactionActions({
+    transaction,
+    allItems,
+  }: {
+    transaction: Transaction
+    allItems: Transaction[]
+  }) {
+    const reversible =
+      canRequestReverse(transaction) &&
+      !isAlreadyReversed(transaction, allItems)
+
+    if (!reversible) {
+      return <span className="text-muted-foreground">—</span>
+    }
+
+    return (
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => onReverse?.(transaction)}
+      >
+        <Undo2Icon />
+        {t("transactions.reverse")}
+      </Button>
+    )
+  }
+
   if (loading) {
     return (
       <div className="space-y-3">
@@ -106,9 +113,9 @@ export function TransactionsTable({
     if (filtered) {
       return (
         <EmptyState
-          title="Nenhuma movimentação neste período"
-          description="Ajuste o intervalo de datas ou limpe o filtro para ver o extrato completo."
-          actionLabel={onClearFilter ? "Limpar filtro" : undefined}
+          title={t("transactions.emptyFilteredTitle")}
+          description={t("transactions.emptyFilteredDescription")}
+          actionLabel={onClearFilter ? t("transactions.clearFilter") : undefined}
           onAction={onClearFilter}
         />
       )
@@ -116,9 +123,9 @@ export function TransactionsTable({
 
     return (
       <EmptyState
-        title="Nenhuma movimentação ainda"
-        description="Faça um depósito para começar a usar o saldo da conta."
-        actionLabel={onDeposit ? "Depositar" : undefined}
+        title={t("transactions.emptyTitle")}
+        description={t("transactions.emptyDescription")}
+        actionLabel={onDeposit ? t("transactions.deposit") : undefined}
         onAction={onDeposit}
       />
     )
@@ -135,7 +142,7 @@ export function TransactionsTable({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-medium">
-                  {OPERATION_LABELS[transaction.operation]}
+                  {t(OPERATION_MESSAGE_KEYS[transaction.operation])}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {formatDate(transaction.createdAt)}
@@ -146,23 +153,24 @@ export function TransactionsTable({
                   transaction.status === "success" ? "secondary" : "outline"
                 }
               >
-                {STATUS_LABELS[transaction.status]}
+                {t(STATUS_MESSAGE_KEYS[transaction.status])}
               </Badge>
             </div>
             <div className="mt-3 flex items-end justify-between gap-3">
               <div className="space-y-1">
                 <AmountCell transaction={transaction} />
                 <p className="text-xs text-muted-foreground">
-                  Antes: {formatBrl(transaction.walletBalanceBefore)}
+                  {t("transactions.before")}:{" "}
+                  {formatBrl(transaction.walletBalanceBefore)}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Depois: {formatBrl(transaction.walletBalanceAfter)}
+                  {t("transactions.after")}:{" "}
+                  {formatBrl(transaction.walletBalanceAfter)}
                 </p>
               </div>
               <TransactionActions
                 transaction={transaction}
-                items={items}
-                onReverse={onReverse}
+                allItems={items}
               />
             </div>
           </article>
@@ -173,13 +181,15 @@ export function TransactionsTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Data</TableHead>
-              <TableHead>Movimentação</TableHead>
-              <TableHead>Valor</TableHead>
-              <TableHead>Saldo antes</TableHead>
-              <TableHead>Saldo depois</TableHead>
-              <TableHead>Situação</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+              <TableHead>{t("transactions.date")}</TableHead>
+              <TableHead>{t("transactions.movement")}</TableHead>
+              <TableHead>{t("transactions.amount")}</TableHead>
+              <TableHead>{t("transactions.balanceBefore")}</TableHead>
+              <TableHead>{t("transactions.balanceAfter")}</TableHead>
+              <TableHead>{t("transactions.status")}</TableHead>
+              <TableHead className="text-right">
+                {t("transactions.actions")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -189,7 +199,7 @@ export function TransactionsTable({
                   {formatDate(transaction.createdAt)}
                 </TableCell>
                 <TableCell className="font-medium">
-                  {OPERATION_LABELS[transaction.operation]}
+                  {t(OPERATION_MESSAGE_KEYS[transaction.operation])}
                 </TableCell>
                 <TableCell>
                   <AmountCell transaction={transaction} />
@@ -206,14 +216,13 @@ export function TransactionsTable({
                       transaction.status === "success" ? "secondary" : "outline"
                     }
                   >
-                    {STATUS_LABELS[transaction.status]}
+                    {t(STATUS_MESSAGE_KEYS[transaction.status])}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right">
                   <TransactionActions
                     transaction={transaction}
-                    items={items}
-                    onReverse={onReverse}
+                    allItems={items}
                   />
                 </TableCell>
               </TableRow>

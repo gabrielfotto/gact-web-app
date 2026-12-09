@@ -6,6 +6,8 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { AuthCard } from "@/components/auth/auth-card"
+import { PasswordRules } from "@/components/auth/password-rules"
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
   CardContent,
@@ -14,7 +16,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { PasswordRules } from "@/components/auth/password-rules"
 import {
   Field,
   FieldError,
@@ -29,6 +30,7 @@ import { isPasswordValid } from "@/lib/auth/constants"
 
 export function SignupForm() {
   const router = useRouter()
+  const { t } = useLocale()
   const signUpMutation = useSignUp()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
@@ -42,7 +44,7 @@ export function SignupForm() {
     setPasswordError(null)
 
     if (!isPasswordValid(password)) {
-      setPasswordError("Atenda a todos os requisitos da senha")
+      setPasswordError(t("auth.passwordRequirements"))
       return
     }
 
@@ -53,11 +55,11 @@ export function SignupForm() {
       setPassword("")
       setError(null)
       setPasswordError(null)
-      toast.success("Conta aberta")
+      toast.success(t("auth.accountOpened"))
       router.replace("/login?registered=1")
     } catch (err) {
       setPassword("")
-      const message = getErrorMessage(err, "Não foi possível abrir a conta")
+      const message = getErrorMessage(err, t("auth.signupFailed"))
       setError(
         err instanceof ApiError && err.messages.length > 1
           ? err.messages.join(" · ")
@@ -70,17 +72,14 @@ export function SignupForm() {
   return (
     <AuthCard>
       <CardHeader>
-        <CardTitle>Abrir conta</CardTitle>
-        <CardDescription>
-          Crie sua conta digital para depositar, transferir e acompanhar o
-          extrato.
-        </CardDescription>
+        <CardTitle>{t("auth.signupTitle")}</CardTitle>
+        <CardDescription>{t("auth.signupDescription")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="name">Nome completo</FieldLabel>
+              <FieldLabel htmlFor="name">{t("auth.fullName")}</FieldLabel>
               <Input
                 id="name"
                 name="name"
@@ -95,7 +94,7 @@ export function SignupForm() {
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="email">E-mail</FieldLabel>
+              <FieldLabel htmlFor="email">{t("auth.email")}</FieldLabel>
               <Input
                 id="email"
                 name="email"
@@ -109,7 +108,7 @@ export function SignupForm() {
             </Field>
 
             <Field data-invalid={Boolean(passwordError) || undefined}>
-              <FieldLabel htmlFor="password">Senha de acesso</FieldLabel>
+              <FieldLabel htmlFor="password">{t("auth.accessPassword")}</FieldLabel>
               <PasswordInput
                 id="password"
                 name="password"
@@ -138,17 +137,19 @@ export function SignupForm() {
             disabled={signUpMutation.isPending}
             size="lg"
           >
-            {signUpMutation.isPending ? "Abrindo conta…" : "Abrir conta"}
+            {signUpMutation.isPending
+              ? t("auth.openingAccount")
+              : t("auth.openAccount")}
           </Button>
         </form>
       </CardContent>
       <CardFooter className="justify-center text-sm text-muted-foreground">
-        Já tem conta?{" "}
+        {t("auth.hasAccount")}{" "}
         <Link
           href="/login"
           className="ml-1 font-medium text-foreground underline-offset-4 hover:underline"
         >
-          Acessar
+          {t("auth.signIn")}
         </Link>
       </CardFooter>
     </AuthCard>

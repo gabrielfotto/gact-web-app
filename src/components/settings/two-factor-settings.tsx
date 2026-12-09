@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -31,6 +32,7 @@ import {
 import { getErrorMessage } from "@/lib/api/errors"
 
 export function TwoFactorSettings() {
+  const { t } = useLocale()
   const me = useMe()
   const requestEnable = useRequestEnableEmailTwoFactor()
   const confirmEnable = useConfirmEnableEmailTwoFactor()
@@ -68,7 +70,7 @@ export function TwoFactorSettings() {
       setStep("pin")
     } catch (err) {
       setPassword("")
-      setError(getErrorMessage(err, "Não foi possível enviar o código"))
+      setError(getErrorMessage(err, t("settings.requestFailed")))
     }
   }
 
@@ -76,37 +78,37 @@ export function TwoFactorSettings() {
     event.preventDefault()
     setError(null)
     if (!/^\d{6}$/.test(pin)) {
-      setError("Informe o código de 6 dígitos recebido por e-mail")
+      setError(t("settings.invalidPin"))
       return
     }
     try {
       if (enabled) {
         await confirmDisable.mutateAsync(pin)
-        toast.success("Verificação em duas etapas desativada")
+        toast.success(t("settings.disabledToast"))
       } else {
         await confirmEnable.mutateAsync(pin)
-        toast.success("Verificação em duas etapas ativada")
+        toast.success(t("settings.enabledToast"))
       }
       reset()
     } catch (err) {
       setPin("")
-      setError(getErrorMessage(err, "Não foi possível confirmar o código"))
+      setError(getErrorMessage(err, t("settings.confirmFailed")))
     }
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Verificação em duas etapas</CardTitle>
+        <CardTitle>{t("settings.twoFactorTitle")}</CardTitle>
         <CardAction>
           <Badge variant={enabled ? "secondary" : "outline"}>
-            {enabled ? "Ativa" : "Inativa"}
+            {enabled ? t("settings.active") : t("settings.inactive")}
           </Badge>
         </CardAction>
         <CardDescription>
           {enabled
-            ? "O acesso pede um código enviado ao seu e-mail."
-            : "Ative para receber um código por e-mail ao entrar."}
+            ? t("settings.enabledDescription")
+            : t("settings.disabledDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -115,7 +117,7 @@ export function TwoFactorSettings() {
             <FieldGroup>
               <Field data-invalid={Boolean(error) || undefined}>
                 <FieldLabel htmlFor="two-factor-password">
-                  Senha atual
+                  {t("settings.currentPassword")}
                 </FieldLabel>
                 <PasswordInput
                   id="two-factor-password"
@@ -130,10 +132,10 @@ export function TwoFactorSettings() {
             </FieldGroup>
             <Button type="submit" disabled={pending || me.isLoading}>
               {pending
-                ? "Enviando…"
+                ? t("settings.sending")
                 : enabled
-                  ? "Desativar"
-                  : "Ativar"}
+                  ? t("settings.disable")
+                  : t("settings.enable")}
             </Button>
           </form>
         ) : (
@@ -141,7 +143,7 @@ export function TwoFactorSettings() {
             <FieldGroup>
               <Field data-invalid={Boolean(error) || undefined}>
                 <FieldLabel htmlFor="two-factor-pin">
-                  Código de verificação
+                  {t("settings.verificationCode")}
                 </FieldLabel>
                 <Input
                   id="two-factor-pin"
@@ -166,10 +168,10 @@ export function TwoFactorSettings() {
                 onClick={reset}
                 disabled={pending}
               >
-                Cancelar
+                {t("settings.cancel")}
               </Button>
               <Button type="submit" disabled={pending}>
-                {pending ? "Confirmando…" : "Confirmar código"}
+                {pending ? t("settings.confirming") : t("settings.confirmCode")}
               </Button>
             </div>
           </form>

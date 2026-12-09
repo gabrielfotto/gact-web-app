@@ -6,6 +6,7 @@ import { useLayoutEffect, useState } from "react"
 import { toast } from "sonner"
 
 import { AuthCard } from "@/components/auth/auth-card"
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
   CardContent,
@@ -29,6 +30,7 @@ import { ApiError, getErrorMessage } from "@/lib/api/errors"
 export function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { t } = useLocale()
   const signInMutation = useSignIn()
   const verifyMutation = useVerifyEmailTwoFactor()
   const resendMutation = useResendEmailTwoFactor()
@@ -45,7 +47,6 @@ export function LoginForm() {
   const { secondsLeft, isCoolingDown, start: startResendCooldown } =
     useResendCooldown(challengeId)
 
-  // Logout / reset: sempre voltar à tela de e-mail+senha (não reaproveitar challenge 2FA).
   useLayoutEffect(() => {
     if (!resetDone && !fromLogout) return
     setChallengeId(null)
@@ -71,16 +72,16 @@ export function LoginForm() {
         startResendCooldown(result.challengeId)
         setChallengeId(result.challengeId)
         setPin("")
-        toast.success("Enviamos um código para o seu e-mail")
+        toast.success(t("auth.codeSent"))
         return
       }
       setError(null)
-      toast.success("Acesso liberado")
+      toast.success(t("auth.accessGranted"))
       router.replace(nextPath)
       router.refresh()
     } catch (err) {
       setPassword("")
-      const message = getErrorMessage(err, "Não foi possível acessar a conta")
+      const message = getErrorMessage(err, t("auth.loginFailed"))
       setError(message)
       if (!(err instanceof ApiError && err.statusCode === 401)) {
         toast.error(message)
@@ -93,7 +94,7 @@ export function LoginForm() {
     setError(null)
     if (!challengeId) return
     if (!/^\d{6}$/.test(pin)) {
-      setError("Informe o código de 6 dígitos recebido por e-mail")
+      setError(t("auth.invalidPin"))
       return
     }
     try {
@@ -101,12 +102,12 @@ export function LoginForm() {
       setChallengeId(null)
       setPin("")
       setError(null)
-      toast.success("Acesso liberado")
+      toast.success(t("auth.accessGranted"))
       router.replace(nextPath)
       router.refresh()
     } catch (err) {
       setPin("")
-      const message = getErrorMessage(err, "Código inválido ou expirado")
+      const message = getErrorMessage(err, t("auth.pinFailed"))
       setError(message)
       toast.error(message)
     }
@@ -119,7 +120,7 @@ export function LoginForm() {
       startResendCooldown()
       toast.success(result.message)
     } catch (err) {
-      toast.error(getErrorMessage(err, "Não foi possível reenviar o código"))
+      toast.error(getErrorMessage(err, t("auth.resendFailed")))
     }
   }
 
@@ -127,12 +128,12 @@ export function LoginForm() {
     <AuthCard>
       <CardHeader>
         <CardTitle>
-          {challengeId ? "Código de verificação" : "Acessar conta"}
+          {challengeId ? t("auth.verifyTitle") : t("auth.loginTitle")}
         </CardTitle>
         <CardDescription>
           {challengeId
-            ? "Digite o código de 6 dígitos enviado para o seu e-mail."
-            : "Entre com seu e-mail e senha para ver saldo e movimentações."}
+            ? t("auth.verifyDescription")
+            : t("auth.loginDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -140,7 +141,7 @@ export function LoginForm() {
           <form onSubmit={onVerify} className="flex flex-col gap-4">
             <FieldGroup>
               <Field data-invalid={Boolean(error) || undefined}>
-                <FieldLabel htmlFor="pin">Código</FieldLabel>
+                <FieldLabel htmlFor="pin">{t("auth.pin")}</FieldLabel>
                 <Input
                   id="pin"
                   inputMode="numeric"
@@ -163,7 +164,9 @@ export function LoginForm() {
               disabled={verifyMutation.isPending}
               size="lg"
             >
-              {verifyMutation.isPending ? "Validando…" : "Confirmar código"}
+              {verifyMutation.isPending
+                ? t("auth.validating")
+                : t("auth.confirmPin")}
             </Button>
             <div className="flex items-center justify-between text-sm">
               <button
@@ -175,7 +178,7 @@ export function LoginForm() {
                   setError(null)
                 }}
               >
-                Voltar
+                {t("auth.back")}
               </button>
               <button
                 type="button"
@@ -184,10 +187,10 @@ export function LoginForm() {
                 onClick={() => void onResend()}
               >
                 {resendMutation.isPending
-                  ? "Reenviando…"
+                  ? t("auth.resending")
                   : isCoolingDown
-                    ? `Reenviar em ${secondsLeft}s`
-                    : "Reenviar código"}
+                    ? t("auth.resendIn", { seconds: secondsLeft })
+                    : t("auth.resend")}
               </button>
             </div>
           </form>
@@ -195,18 +198,18 @@ export function LoginForm() {
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           {registered ? (
             <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-              Conta aberta com sucesso. Faça o acesso para continuar.
+              {t("auth.registeredBanner")}
             </p>
           ) : null}
           {resetDone ? (
             <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-              Senha atualizada. Acesse com a nova senha.
+              {t("auth.resetBanner")}
             </p>
           ) : null}
 
           <FieldGroup>
             <Field data-invalid={Boolean(error) || undefined}>
-              <FieldLabel htmlFor="email">E-mail</FieldLabel>
+              <FieldLabel htmlFor="email">{t("auth.email")}</FieldLabel>
               <Input
                 id="email"
                 name="email"
@@ -221,12 +224,12 @@ export function LoginForm() {
 
             <Field data-invalid={Boolean(error) || undefined}>
               <div className="flex items-center justify-between gap-2">
-                <FieldLabel htmlFor="password">Senha</FieldLabel>
+                <FieldLabel htmlFor="password">{t("auth.password")}</FieldLabel>
                 <Link
                   href="/password-recovery"
                   className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
-                  Esqueci a senha
+                  {t("auth.forgotPassword")}
                 </Link>
               </div>
               <PasswordInput
@@ -248,18 +251,18 @@ export function LoginForm() {
             disabled={signInMutation.isPending}
             size="lg"
           >
-            {signInMutation.isPending ? "Validando…" : "Acessar"}
+            {signInMutation.isPending ? t("auth.validating") : t("auth.access")}
           </Button>
         </form>
         )}
       </CardContent>
       <CardFooter className="justify-center text-sm text-muted-foreground">
-        Ainda não tem conta?{" "}
+        {t("auth.noAccount")}{" "}
         <Link
           href="/signup"
           className="ml-1 font-medium text-foreground underline-offset-4 hover:underline"
         >
-          Abrir conta
+          {t("auth.openAccount")}
         </Link>
       </CardFooter>
     </AuthCard>

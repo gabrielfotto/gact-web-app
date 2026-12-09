@@ -4,6 +4,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { CopyIcon, CheckIcon } from "lucide-react"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -27,6 +28,7 @@ export function WalletCard({
   addressId,
   loading = false,
 }: WalletCardProps) {
+  const { t } = useLocale()
   const [copied, setCopied] = useState(false)
 
   async function onCopy() {
@@ -37,10 +39,10 @@ export function WalletCard({
     try {
       await navigator.clipboard.writeText(addressId)
       setCopied(true)
-      toast.success("Chave de recebimento copiada")
+      toast.success(t("transactions.keyCopied"))
       window.setTimeout(() => setCopied(false), 1500)
     } catch {
-      toast.error("Não foi possível copiar a chave")
+      toast.error(t("transactions.copyFailed"))
     }
   }
 
@@ -49,7 +51,7 @@ export function WalletCard({
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
-            Saldo disponível
+            {t("transactions.availableBalance")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -71,10 +73,10 @@ export function WalletCard({
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
-            Chave de recebimento
+            {t("transactions.receiveKey")}
           </CardTitle>
           <CardDescription>
-            Use esta chave para receber transferências na sua conta.
+            {t("transactions.receiveKeyDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -90,14 +92,14 @@ export function WalletCard({
                 variant="outline"
                 size="icon"
                 onClick={() => void onCopy()}
-                aria-label="Copiar chave de recebimento"
+                aria-label={t("transactions.copyKey")}
               >
                 {copied ? <CheckIcon /> : <CopyIcon />}
               </Button>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Chave indisponível no momento.
+              {t("transactions.keyUnavailable")}
             </p>
           )}
         </CardContent>
