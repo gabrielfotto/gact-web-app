@@ -56,6 +56,7 @@ export type LedgerOperation =
   | "transfer_sent"
   | "transfer_received"
   | "transfer_reversed"
+  | "transfer_returned"
 
 export type TransactionStatus = "pending" | "success"
 
@@ -82,7 +83,7 @@ export type CreateTransactionOperation =
   | "deposit"
   | "transfer"
   | "reverse_deposit"
-  | "reverse_transfer"
+  | "return_transfer"
 
 export type CreateTransactionInput = {
   operation: CreateTransactionOperation

@@ -19,6 +19,7 @@ import type { Transaction } from "@/lib/api/types"
 import { LOCALE_HTML_LANG } from "@/lib/shared-prefs"
 import { formatBrl, signedDelta } from "@/lib/money"
 import {
+  canRequestReturn,
   canRequestReverse,
   isAlreadyReversed,
   OPERATION_MESSAGE_KEYS,
@@ -79,11 +80,11 @@ export function TransactionsTable({
     transaction: Transaction
     allItems: Transaction[]
   }) {
-    const reversible =
-      canRequestReverse(transaction) &&
-      !isAlreadyReversed(transaction, allItems)
+    const alreadyHandled = isAlreadyReversed(transaction, allItems)
+    const reversible = canRequestReverse(transaction) && !alreadyHandled
+    const returnable = canRequestReturn(transaction) && !alreadyHandled
 
-    if (!reversible) {
+    if (!reversible && !returnable) {
       return <span className="text-muted-foreground">—</span>
     }
 
@@ -94,7 +95,7 @@ export function TransactionsTable({
         onClick={() => onReverse?.(transaction)}
       >
         <Undo2Icon />
-        {t("transactions.reverse")}
+        {t(returnable ? "transactions.return" : "transactions.reverse")}
       </Button>
     )
   }

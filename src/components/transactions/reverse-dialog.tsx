@@ -32,25 +32,31 @@ export function ReverseDialog({
   const { t } = useLocale()
   const createTransaction = useCreateTransaction()
 
+  const isReturn = transaction?.operation === "transfer_received"
+
   async function onConfirm() {
     if (!transaction) {
       return
     }
 
-    const operation =
-      transaction.operation === "deposited"
-        ? "reverse_deposit"
-        : "reverse_transfer"
+    const operation = isReturn ? "return_transfer" : "reverse_deposit"
 
     try {
       await createTransaction.mutateAsync({
         operation,
         originalTransactionId: transaction.id,
       })
-      toast.success(t("transactions.reverseSuccess"))
+      toast.success(
+        t(isReturn ? "transactions.returnSuccess" : "transactions.reverseSuccess"),
+      )
       onOpenChange(false)
     } catch (err) {
-      toast.error(getErrorMessage(err, t("transactions.reverseFailed")))
+      toast.error(
+        getErrorMessage(
+          err,
+          t(isReturn ? "transactions.returnFailed" : "transactions.reverseFailed"),
+        ),
+      )
     }
   }
 
@@ -58,9 +64,15 @@ export function ReverseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("transactions.reverseTitle")}</DialogTitle>
+          <DialogTitle>
+            {t(isReturn ? "transactions.returnTitle" : "transactions.reverseTitle")}
+          </DialogTitle>
           <DialogDescription>
-            {t("transactions.reverseDescription")}
+            {t(
+              isReturn
+                ? "transactions.returnDescription"
+                : "transactions.reverseDescription",
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -97,8 +109,12 @@ export function ReverseDialog({
             disabled={createTransaction.isPending || !transaction}
           >
             {createTransaction.isPending
-              ? t("transactions.reversing")
-              : t("transactions.confirmReverse")}
+              ? t(isReturn ? "transactions.returning" : "transactions.reversing")
+              : t(
+                  isReturn
+                    ? "transactions.confirmReturn"
+                    : "transactions.confirmReverse",
+                )}
           </Button>
         </DialogFooter>
       </DialogContent>

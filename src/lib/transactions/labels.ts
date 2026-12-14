@@ -7,6 +7,7 @@ export const OPERATION_MESSAGE_KEYS: Record<LedgerOperation, MessageKey> = {
   transfer_sent: "operations.transfer_sent",
   transfer_received: "operations.transfer_received",
   transfer_reversed: "operations.transfer_reversed",
+  transfer_returned: "operations.transfer_returned",
 }
 
 export const STATUS_MESSAGE_KEYS = {
@@ -16,9 +17,14 @@ export const STATUS_MESSAGE_KEYS = {
 
 export function canRequestReverse(transaction: Transaction): boolean {
   return (
+    transaction.status === "success" && transaction.operation === "deposited"
+  )
+}
+
+export function canRequestReturn(transaction: Transaction): boolean {
+  return (
     transaction.status === "success" &&
-    (transaction.operation === "deposited" ||
-      transaction.operation === "transfer_sent")
+    transaction.operation === "transfer_received"
   )
 }
 
